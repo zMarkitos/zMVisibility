@@ -16,7 +16,7 @@ messages:
   admin-region-entry: "{prefix} <dark_gray>•</dark_gray> <white>{region}</white>"
   
   admin-help-title: "<b><gradient:#1295FF:#027FE5:#1295FF>General Commands</gradient></b>"
-  admin-help-see: "<color:#1295FF>/{label} see [true|false]</color> <dark_gray>-</dark_gray> <white>enables or disables hidden player visibility.</white>"
+  admin-help-see: "<color:#1295FF>/{label} see [true|false]</color> <dark_gray>-</dark_gray> <white>enables or disables hidden player visibility (disabled by default).</white>"
   admin-help-reload: "<color:#1295FF>/{label} reload</color> <dark_gray>-</dark_gray> <white>reloads the configuration and re-evaluates players.</white>"
   admin-help-list: "<color:#1295FF>/{label} list</color> <dark_gray>-</dark_gray> <white>lists the configured regions.</white>"
   admin-help-help: "<color:#1295FF>/{label} help</color> <dark_gray>-</dark_gray> <white>shows this help.</white>"

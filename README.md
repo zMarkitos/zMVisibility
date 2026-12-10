@@ -4,13 +4,18 @@ zMVisibility is a Paper server plugin that hides players while they are inside
 configured WorldGuard regions.
 
 Players can continue seeing others if they have the corresponding bypass
-permissions.
+permissions and opt in with `/zmvisibility see true`. Seeing hidden players is
+disabled by default, including for operators.
 
 ## Features
 
 - Player hiding by region.
 - Global and region-specific bypass permissions.
-- Command for enabling or disabling hidden-player visibility.
+- Command for opting in or out of hidden-player visibility.
+- Packet-level entity hiding, which keeps hidden players in the player list
+  and available for chat completion.
+- Optional integration with UnlimitedNameTags to hide custom nametags for
+  viewers who cannot see the hidden player.
 - Customizable messages, titles, and sounds in English or Spanish.
 - Configuration reload without restarting the server.
 - Update detection when the plugin starts.
@@ -79,7 +84,7 @@ and reload it with `/zmvisibility reload`.
 | Command | Description | Permission |
 | --- | --- | --- |
 | `/zmvisibility help` | Displays the available help. | None |
-| `/zmvisibility see [true\|false]` | Checks or changes whether the player can see hidden players. | Bypass permission |
+| `/zmvisibility see [true\|false]` | Checks or changes whether the player can see hidden players (off by default). | Bypass permission |
 | `/zmvisibility list` | Lists configured regions. | `zmvisibility.admin` |
 | `/zmvisibility reload` | Reloads the configuration and reevaluates connected players. | `zmvisibility.admin` |
 
@@ -88,11 +93,19 @@ and reload it with `/zmvisibility reload`.
 | Permission | Description | Default |
 | --- | --- | --- |
 | `zmvisibility.admin` | Allows configuration reloads, region listing, and plugin administration. | Operators |
-| `zmvisibility.bypass.*` | Allows seeing all hidden players and prevents hiding in every region. | Operators |
+| `zmvisibility.bypass.*` | Allows opting in to seeing all hidden players and prevents hiding in every region. | Operators |
 | `zmvisibility.bypass.<region-id>` | Allows seeing hidden players and prevents hiding in a specific region. | None |
 
 For example, `zmvisibility.bypass.example_spawn` allows bypassing the
-`example_spawn` region.
+`example_spawn` region. Players with bypass permissions cannot see hidden
+players until they enable visibility with `/zmvisibility see true`.
+
+The plugin filters player entity packets without changing Bukkit's player
+visibility state. This keeps hidden players in the player list and available
+for chat completion. UnlimitedNameTags is integrated through its public
+display and nametag-visibility APIs, so existing rows are hidden per viewer
+and are not resent while the player is hidden. Other nametag plugins that
+render labels as independent entities may still need their own integration.
 
 ## Building
 

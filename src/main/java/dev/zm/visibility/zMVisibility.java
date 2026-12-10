@@ -4,6 +4,7 @@ import com.github.retrooper.packetevents.PacketEvents;
 import dev.zm.visibility.command.VisibilityCommand;
 import dev.zm.visibility.config.PluginConfig;
 import dev.zm.visibility.integration.RegionProvider;
+import dev.zm.visibility.integration.UnlimitedNametagsHook;
 import dev.zm.visibility.integration.WorldGuardRegionProvider;
 import dev.zm.visibility.listener.PacketVisibilityListener;
 import dev.zm.visibility.listener.PlayerListener;
@@ -47,7 +48,9 @@ public final class zMVisibility extends JavaPlugin {
             new Metrics(this, 35971);
             messages = new Messages(this, pluginConfig);
             bypassManager = new BypassManager(this);
-            visibilityManager = new VisibilityManager(this, bypassManager, messages);
+            UnlimitedNametagsHook nametagsHook = new UnlimitedNametagsHook(this);
+            visibilityManager = new VisibilityManager(this, bypassManager, messages, nametagsHook);
+            nametagsHook.registerVisibilityListener(visibilityManager);
             regionService = new RegionService(pluginConfig, createRegionProvider());
             regionTracker = new RegionTracker(this);
 

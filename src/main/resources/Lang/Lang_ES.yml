@@ -16,7 +16,7 @@ messages:
   admin-region-entry: "{prefix} <dark_gray>•</dark_gray> <white>{region}</white>"
   
   admin-help-title: "<b><gradient:#1295FF:#027FE5:#1295FF>Comandos Generales</gradient></b>"
-  admin-help-see: "<color:#1295FF>/{label} see [true|false]</color> <dark_gray>-</dark_gray> <white>activa o desactiva la visibilidad de jugadores ocultos.</white>"
+  admin-help-see: "<color:#1295FF>/{label} see [true|false]</color> <dark_gray>-</dark_gray> <white>activa o desactiva la visibilidad de jugadores ocultos (desactivada por defecto).</white>"
   admin-help-reload: "<color:#1295FF>/{label} reload</color> <dark_gray>-</dark_gray> <white>recarga la configuración y reevalúa jugadores.</white>"
   admin-help-list: "<color:#1295FF>/{label} list</color> <dark_gray>-</dark_gray> <white>lista las regiones configuradas.</white>"
   admin-help-help: "<color:#1295FF>/{label} help</color> <dark_gray>-</dark_gray> <white>muestra esta ayuda.</white>"

@@ -88,12 +88,12 @@ public final class BypassManager {
     }
 
     public boolean isToggleOn(UUID playerId) {
-        return viewerToggle.getOrDefault(playerId, true);
+        return viewerToggle.getOrDefault(playerId, false);
     }
 
     public void load(Player player) {
         Boolean stored = player.getPersistentDataContainer().get(toggleKey, PersistentDataType.BOOLEAN);
-        viewerToggle.put(player.getUniqueId(), stored == null || stored);
+        viewerToggle.put(player.getUniqueId(), stored != null && stored);
     }
 
     public void setToggle(Player player, boolean value) {

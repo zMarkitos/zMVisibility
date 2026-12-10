@@ -2,6 +2,7 @@ package dev.zm.visibility.manager;
 
 import com.github.retrooper.packetevents.PacketEvents;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerDestroyEntities;
+import dev.zm.visibility.integration.UnlimitedNametagsHook;
 import dev.zm.visibility.util.Messages;
 import dev.zm.visibility.zMVisibility;
 import org.bukkit.Bukkit;
@@ -9,7 +10,6 @@ import org.bukkit.World;
 import org.bukkit.entity.Player;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -22,16 +22,19 @@ public final class VisibilityManager {
     private final zMVisibility plugin;
     private final BypassManager bypassManager;
     private final Messages messages;
+    private final UnlimitedNametagsHook nametagsHook;
     private final Map<UUID, VisibilityState> hiddenPlayers = new ConcurrentHashMap<>();
     private final Map<UUID, ConcurrentHashMap<Integer, VisibilityState>> entitiesByWorld =
             new ConcurrentHashMap<>();
     private final Map<UUID, UUID> viewerWorlds = new ConcurrentHashMap<>();
     private final Map<UUID, Set<String>> viewerBypassPermissions = new ConcurrentHashMap<>();
 
-    public VisibilityManager(zMVisibility plugin, BypassManager bypassManager, Messages messages) {
+    public VisibilityManager(zMVisibility plugin, BypassManager bypassManager, Messages messages,
+                             UnlimitedNametagsHook nametagsHook) {
         this.plugin = plugin;
         this.bypassManager = bypassManager;
         this.messages = messages;
+        this.nametagsHook = nametagsHook;
     }
 
     public boolean isHidden(UUID playerId) {
@@ -82,7 +85,7 @@ public final class VisibilityManager {
             for (Player viewer : target.getWorld().getPlayers()) {
                 if (!viewer.getUniqueId().equals(playerId)
                         && !current.exemptViewers().contains(viewer.getUniqueId())) {
-                    sendDestroy(viewer, current.entityId());
+                    hideViewer(viewer, target);
                 }
             }
             messages.sendEnter(target);
@@ -103,9 +106,9 @@ public final class VisibilityManager {
             boolean wasExempt = previous.exemptViewers().contains(viewerId);
             boolean isExempt = current.exemptViewers().contains(viewerId);
             if (wasExempt && !isExempt) {
-                sendDestroy(viewer, current.entityId());
+                hideViewer(viewer, target);
             } else if (!wasExempt && isExempt) {
-                refreshViewer(viewer, target);
+                showViewer(viewer, target);
             }
         }
         debug(target, "updated");
@@ -189,6 +192,14 @@ public final class VisibilityManager {
                 && !state.exemptViewers().contains(viewerId);
     }
 
+    public boolean shouldHideFrom(UUID viewerId, UUID targetId) {
+        if (viewerId.equals(targetId)) {
+            return false;
+        }
+        VisibilityState state = hiddenPlayers.get(targetId);
+        return state != null && !state.exemptViewers().contains(viewerId);
+    }
+
     public void handleQuit(Player player) {
         UUID playerId = player.getUniqueId();
         UUID worldId = viewerWorlds.remove(playerId);
@@ -242,8 +253,6 @@ public final class VisibilityManager {
             return;
         }
 
-        int[] entitiesToDestroy = new int[worldEntities.size()];
-        int destroyCount = 0;
         for (VisibilityState state : worldEntities.values()) {
             if (state.playerId().equals(viewerId)) {
                 continue;
@@ -263,16 +272,14 @@ public final class VisibilityManager {
             if (isExempt && !wasExempt) {
                 Player target = Bukkit.getPlayer(state.playerId());
                 if (target != null && target.isOnline()) {
-                    refreshViewer(viewer, target);
+                    showViewer(viewer, target);
                 }
             } else if (!isExempt && (wasExempt || forceResync)) {
-                entitiesToDestroy[destroyCount++] = state.entityId();
+                Player target = Bukkit.getPlayer(state.playerId());
+                if (target != null && target.isOnline()) {
+                    hideViewer(viewer, target);
+                }
             }
-        }
-        if (destroyCount == 1) {
-            sendDestroy(viewer, entitiesToDestroy[0]);
-        } else if (destroyCount > 1) {
-            sendDestroy(viewer, Arrays.copyOf(entitiesToDestroy, destroyCount));
         }
     }
 
@@ -296,7 +303,7 @@ public final class VisibilityManager {
         for (Player viewer : target.getWorld().getPlayers()) {
             if (!viewer.getUniqueId().equals(state.playerId())
                     && !state.exemptViewers().contains(viewer.getUniqueId())) {
-                sendDestroy(viewer, state.entityId());
+                hideViewer(viewer, target);
             }
         }
     }
@@ -305,7 +312,7 @@ public final class VisibilityManager {
         World world = target.getWorld();
         for (Player viewer : world.getPlayers()) {
             if (!viewer.getUniqueId().equals(target.getUniqueId())) {
-                refreshViewer(viewer, target);
+                showViewer(viewer, target);
             }
         }
     }
@@ -315,24 +322,21 @@ public final class VisibilityManager {
             UUID viewerId = viewer.getUniqueId();
             if (!viewerId.equals(target.getUniqueId())
                     && !state.exemptViewers().contains(viewerId)) {
-                refreshViewer(viewer, target);
+                showViewer(viewer, target);
             }
         }
     }
 
-    private void refreshViewer(Player viewer, Player target) {
-        viewer.hidePlayer(plugin, target);
-        viewer.showPlayer(plugin, target);
+    private void hideViewer(Player viewer, Player target) {
+        nametagsHook.setNametagVisible(target, viewer, false);
+        PacketEvents.getAPI().getPlayerManager().sendPacket(viewer,
+                new WrapperPlayServerDestroyEntities(target.getEntityId()));
     }
 
-    private void sendDestroy(Player viewer, int entityId) {
-        PacketEvents.getAPI().getPlayerManager().sendPacket(viewer,
-                new WrapperPlayServerDestroyEntities(entityId));
-    }
-
-    private void sendDestroy(Player viewer, int[] entityIds) {
-        PacketEvents.getAPI().getPlayerManager().sendPacket(viewer,
-                new WrapperPlayServerDestroyEntities(entityIds));
+    private void showViewer(Player viewer, Player target) {
+        viewer.hideEntity(plugin, target);
+        viewer.showEntity(plugin, target);
+        nametagsHook.setNametagVisible(target, viewer, true);
     }
 
     private void putState(VisibilityState state) {
