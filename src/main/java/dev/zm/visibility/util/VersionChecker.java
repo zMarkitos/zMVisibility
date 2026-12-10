@@ -21,7 +21,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public final class VersionChecker implements Listener {
-    private static final String RESOURCE_ID = "";
+    private static final String RESOURCE_ID = "141383";
     private static final String UPDATE_URL =
             "https://api.spigotmc.org/legacy/update.php?resource=" + RESOURCE_ID;
     private static final String ADMIN_PERMISSION = "zmvisibility.admin";
