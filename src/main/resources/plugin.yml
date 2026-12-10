@@ -1,0 +1,20 @@
+name: zMVisibility
+version: 1.0.0
+main: dev.zm.visibility.zMVisibility
+api-version: '1.20'
+description: Hides players inside WorldGuard regions, with bypass permissions and configurable messages.
+author: zMarkitos_
+depend: [packetevents, WorldGuard]
+
+commands:
+  zmvisibility:
+    description: Manage region-based player visibility.
+    usage: /zmvisibility <reload|see|list|help>
+
+permissions:
+  zmvisibility.admin:
+    description: Allows administration of zMVisibility.
+    default: op
+  zmvisibility.bypass.*:
+    description: Prevents hiding in configured regions and allows seeing hidden players.
+    default: op

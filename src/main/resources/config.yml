@@ -1,0 +1,23 @@
+regions: # WorldGuard region IDs where players will be hidden.
+  - "example_spawn"
+
+language: EN # Message language: EN = English, ES = Spanish.
+prefix: "<b><gradient:#1295FF:#027FE5:#1295FF>zMVisibility</gradient></b> <dark_gray>|</dark_gray> " # Prefix shown before plugin messages.
+
+messages:
+  enabled: true # Enable or disable chat messages from the plugin.
+
+title:
+  enabled: true # Enable or disable titles/subtitles when entering or leaving a region.
+  fade-in: 10 # Time in ticks for the title to fade in. 20 ticks = 1 second.
+  stay: 40 # Time in ticks the title stays visible.
+  fade-out: 10 # Time in ticks for the title to fade out.
+
+sounds:
+  enabled: true
+  enter: ENTITY_EXPERIENCE_ORB_PICKUP
+  leave: BLOCK_NOTE_BLOCK_PLING
+  volume: 0.7
+  pitch: 1.2
+
+debug: false
