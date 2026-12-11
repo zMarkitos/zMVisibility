@@ -1,4 +1,4 @@
-regions: # WorldGuard region IDs where players will be hidden.
+regions: # WorldGuard region IDs where players will be hidden. Highest-priority applicable region wins; ties prefer deepest hierarchy, smallest area, then configured regions/list order.
   - "example_spawn"
 
 language: EN # Message language: EN = English, ES = Spanish.

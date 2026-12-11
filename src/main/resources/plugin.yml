@@ -1,5 +1,5 @@
 name: zMVisibility
-version: 1.1.0
+version: 1.1.1
 main: dev.zm.visibility.zMVisibility
 api-version: '1.20'
 description: Hides players inside WorldGuard regions, with bypass permissions and configurable messages.

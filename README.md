@@ -79,6 +79,15 @@ Supported `language` values are `EN` and `ES`. Messages can be customized in:
 Region names apply in every world. You can edit `config.yml` with a text editor
 and reload it with `/zmvisibility reload`.
 
+When WorldGuard regions overlap, the plugin resolves the most specific
+applicable region, including regions not listed in `regions:`. The highest
+WorldGuard priority wins; ties prefer the deepest parent-child hierarchy and
+then the smallest physical region. Hiding is applied only if the selected
+region is configured, so entering a more-specific unconfigured region (such
+as a pool inside a configured area) restores visibility. Remaining ties prefer
+a configured region and use its order in `regions:`. Region-specific bypass
+permissions are evaluated only against the selected configured region.
+
 ## Commands
 
 | Command | Description | Permission |
